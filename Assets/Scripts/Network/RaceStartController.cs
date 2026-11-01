@@ -61,7 +61,8 @@ public class RaceStartController : NetworkBehaviour
         }
         else if (!_hasFiredStartEvent && (RaceStarted || (startOnLocalTimerExpiry && StartTimer.Expired(Runner))))
         {
-            UI_CountdownText.Instance.HideCountdown();
+            // Hiện "GO!" (kèm âm thanh), bảng tự ẩn sau goDisplayDuration.
+            UI_CountdownText.Instance.ShowGo();
             _hasFiredStartEvent = true;
             OnRaceStarted?.Invoke(); // báo cho MỌI client biết race đã bắt đầu
         }
