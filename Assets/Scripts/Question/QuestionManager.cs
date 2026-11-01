@@ -31,13 +31,26 @@ public class QuestionManager : MonoBehaviour
     [Tooltip("Thời gian tối đa để trả lời mỗi câu (giây). Hết giờ coi như trả lời sai. Trả lời càng sớm càng được nhiều điểm thưởng tốc độ.")]
     [SerializeField] private float answerTimeLimit = 5f;
 
+    [Tooltip("Thời gian trả lời theo độ khó câu hỏi do chủ phòng chọn: [0] Dễ, [1] Trung bình, [2] Khó. " +
+             "Mở thẳng RaceScene (không qua phòng) thì dùng answerTimeLimit ở trên.")]
+    [SerializeField] private float[] answerTimeByDifficulty = { 10f, 8f, 6f };
+
     [Tooltip("Tùy chọn: text hiện số giây còn lại. Đặt bên trong ScreenQuestion để tự ẩn/hiện theo câu hỏi.")]
     [SerializeField] private TextMeshProUGUI timerText;
+
+    [Tooltip("Phát tiếng tích tắc mỗi giây khi thời gian trả lời còn từ chừng này giây trở xuống.")]
+    [SerializeField] private int warningSeconds = 3;
+    private int lastSecondsLeft = -1;
 
     private QuestionData[] questions;
 
     // Mỗi loại câu hỏi một "túi" xáo trộn: hỏi hết túi mới lặp lại câu cũ (xem QuestionBag).
     private readonly Dictionary<QuestionCategory, QuestionBag> bags = new Dictionary<QuestionCategory, QuestionBag>();
+
+    // Mỗi mức độ khó gồm 2 level trong JSON: Dễ = 1-2, Trung bình = 3-4, Khó = 5-6.
+    private const int LevelsPerDifficulty = 2;
+    private bool filterByLevel;
+    private int minLevel, maxLevel;
 
     private bool isAnswered = false;
     private int currentCorrectAnswer;
@@ -79,11 +92,38 @@ public class QuestionManager : MonoBehaviour
         }
 
         questions = questionList.questions;
+        ApplyQuestionDifficulty();
         BuildBags();
     }
 
+    // Độ khó do chủ phòng chọn ở LobbyScene; mở thẳng RaceScene thì hỏi mọi level với answerTimeLimit đặt sẵn.
+    private void ApplyQuestionDifficulty()
+    {
+        if (!MatchSettings.HasValue) return;
+
+        int tier = (int)MatchSettings.QuestionDifficulty;
+        if (answerTimeByDifficulty != null && tier >= 0 && tier < answerTimeByDifficulty.Length)
+            answerTimeLimit = answerTimeByDifficulty[tier];
+
+        filterByLevel = true;
+        minLevel = tier * LevelsPerDifficulty + 1;
+        maxLevel = minLevel + LevelsPerDifficulty - 1;
+    }
+
     // Chia chỉ số câu hỏi theo trường "category" (không phân biệt hoa thường). Câu có loại lạ chỉ nằm trong nhóm Any.
+    // Có chọn độ khó thì chỉ lấy câu có level trong khoảng của mức đó; không còn câu nào thì dùng mọi level.
     private void BuildBags()
+    {
+        if (filterByLevel)
+        {
+            if (FillBags(true)) return;
+            Debug.LogWarning($"[Question] Không có câu hỏi level {minLevel}-{maxLevel}, dùng mọi level.");
+        }
+        FillBags(false);
+    }
+
+    // Trả về false nếu không có câu nào khớp level (khi lọc).
+    private bool FillBags(bool onlyMatchingLevel)
     {
         var all = new List<int>(questions.Length);
         var math = new List<int>();
@@ -92,6 +132,9 @@ public class QuestionManager : MonoBehaviour
 
         for (int i = 0; i < questions.Length; i++)
         {
+            if (onlyMatchingLevel && (questions[i].difficulty < minLevel || questions[i].difficulty > maxLevel))
+                continue;
+
             all.Add(i);
 
             switch ((questions[i].category ?? string.Empty).Trim().ToLowerInvariant())
@@ -108,6 +151,7 @@ public class QuestionManager : MonoBehaviour
         bags[QuestionCategory.Any] = new QuestionBag(all);
         bags[QuestionCategory.Math] = new QuestionBag(math);
         bags[QuestionCategory.English] = new QuestionBag(english);
+        return all.Count > 0;
     }
 
     // Chọn chỉ số câu hỏi kế tiếp của loại yêu cầu; loại đó không có câu nào thì rơi về kho trộn.
@@ -141,9 +185,18 @@ public class QuestionManager : MonoBehaviour
             return;
 
         float remaining = answerTimeLimit - (Time.time - questionStartTime);
+        int secondsLeft = Mathf.Max(0, Mathf.CeilToInt(remaining));
 
-        if (timerText != null)
-            timerText.text = Mathf.Max(0, Mathf.CeilToInt(remaining)).ToString();
+        if (secondsLeft != lastSecondsLeft)
+        {
+            lastSecondsLeft = secondsLeft;
+            if (timerText != null)
+                timerText.text = secondsLeft.ToString();
+
+            // Tích tắc ở mấy giây cuối để nhắc sắp hết giờ.
+            if (secondsLeft > 0 && secondsLeft <= warningSeconds)
+                AudioManager.Play(Sfx.TimerTick);
+        }
 
         if (remaining <= 0f)
         {
@@ -193,6 +246,7 @@ public class QuestionManager : MonoBehaviour
 
         currentDifficulty = question.difficulty;
         questionStartTime = Time.time;
+        lastSecondsLeft = -1; // để Update ghi lại số giây ngay frame đầu của câu mới
 
         isQuestionAvailable = true;
         HideAndShowButton();
@@ -242,6 +296,13 @@ public class QuestionManager : MonoBehaviour
         float timeTaken = Mathf.Min(Time.time - questionStartTime, answerTimeLimit);
         AnswerResult result = new AnswerResult(isCorrect, timeTaken, answerTimeLimit, currentDifficulty);
         PlayerScoreManager.Instance?.AddQuizScore(result);
+
+        // Gọi sau AddQuizScore để biết streak mới. Từ streak 2 trở lên StreakPopupUI phát âm thanh streak thay cho tiếng đúng.
+        int streak = PlayerScoreManager.Instance != null ? PlayerScoreManager.Instance.CurrentStreak : 0;
+        if (!isCorrect)
+            AudioManager.Play(Sfx.AnswerWrong);
+        else if (streak < StreakPopupUI.MinStreak || StreakPopupUI.Instance == null)
+            AudioManager.Play(Sfx.AnswerCorrect);
 
         PlayerStats playerstats = player != null ? player.GetComponent<PlayerStats>() : null;
 
