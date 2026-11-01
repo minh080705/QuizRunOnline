@@ -22,6 +22,10 @@ public class SpawnEffect : MonoBehaviour
     [SerializeField] private float heightOffset1 = 2f;
     [SerializeField] private float heightOffset2 = 5f;
 
+    [Header("Chúc mừng lúc xuất phát (hiệu ứng trả lời đúng ở mọi làn)")]
+    [Tooltip("X của các làn, khớp PlayerLaneSwitcher.laneXPositions và SpawnProfile.laneX.")]
+    [SerializeField] private float[] laneX = { -2.5f, 0f, 2.5f };
+
     /// <summary>
     /// Phát hiệu ứng đúng, tại vị trí phía trước player được truyền vào.
     /// </summary>
@@ -34,6 +38,31 @@ public class SpawnEffect : MonoBehaviour
 
         SpawnOne(correctEffect, GetSpawnPosition(player, heightOffset1));
         SpawnOne(correctEffect2, GetSpawnPosition(player, heightOffset2));
+    }
+
+    /// <summary>
+    /// Sau delay giây: phát hiệu ứng trả lời đúng ở mọi làn, phía trước nhân vật của máy này (forwardDistance).
+    /// Gọi lúc hiện "GO!" để chúc mừng cuộc đua bắt đầu, cùng lúc với tiếng khán giả reo hò.
+    /// </summary>
+    public void PlayRaceStartCelebration(float delay)
+    {
+        CancelInvoke(nameof(PlayCelebrationAcrossLanes));
+        Invoke(nameof(PlayCelebrationAcrossLanes), delay);
+    }
+
+    private void PlayCelebrationAcrossLanes()
+    {
+        Transform player = PlayerContext.Instance != null ? PlayerContext.Instance.LocalPlayer : null;
+        if (player == null || laneX == null) return;
+
+        // Tính theo trục thế giới (đường đua chạy theo +Z), không theo hướng nhân vật.
+        Vector3 basePos = player.position + Vector3.forward * forwardDistance;
+        for (int i = 0; i < laneX.Length; i++)
+        {
+            Vector3 lanePos = new Vector3(laneX[i], basePos.y, basePos.z);
+            SpawnOne(correctEffect, lanePos + Vector3.up * heightOffset1);
+            SpawnOne(correctEffect2, lanePos + Vector3.up * heightOffset2);
+        }
     }
 
     /// <summary>
