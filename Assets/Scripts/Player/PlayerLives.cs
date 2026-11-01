@@ -100,6 +100,7 @@ public class PlayerLives : NetworkBehaviour
         else
         {
             UI_Notification.Instance?.ShowLocalMessage("Bạn đã hết mạng!");
+            AudioManager.Play(Sfx.Eliminated);
             StartCoroutine(EliminationRoutine());
         }
     }

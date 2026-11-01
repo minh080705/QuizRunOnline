@@ -92,6 +92,8 @@ public class PlayerCollisionHandler : MonoBehaviour
 
         // Hiệu ứng hạt tại điểm va chạm (chỉ máy này; đã chắc chắn là nhân vật của mình nhờ IsAuthority + isDead ở trên)
         SpawnEffect.PlayAt(hitEffect, hitPoint);
+        AudioManager.Play(Sfx.ObstacleHit);
+        AudioManager.Play(Sfx.CrowdDisappointed); // khán giả "ồ" tiếc nuối
 
         // Trừ 1 mạng: còn mạng thì hồi sinh sau vài giây, hết mạng thì bị loại và chuyển sang quan sát
         if (lives != null)

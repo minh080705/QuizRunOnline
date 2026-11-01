@@ -95,6 +95,7 @@ public class PlayerJump : MonoBehaviour
         collisionController.SetJump();
         playerAnimation.TriggerJump();
         if (netState != null) netState.NotifyJump();
+        if (IsAuthority) AudioManager.Play(Sfx.Jump);
     }
 
     private void UpdateJump()

@@ -125,6 +125,8 @@ public class HandlePodiumPosArrange : MonoBehaviour
     private void FinishArrange()
     {
         arrangeRoutine = null;
+        // Mọi máy đều tới đây sau khi xếp bục xong (kể cả người không lên bục, vẫn đang xem lễ trao giải).
+        AudioManager.Play(Sfx.PodiumApplause);
         OnArrangeCompleted?.Invoke();
     }
 

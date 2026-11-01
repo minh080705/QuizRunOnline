@@ -75,6 +75,7 @@ public class PlayerSlide : MonoBehaviour
         collisionController.SetSlide();
         playerAnimation.TriggerSlide();
         if (netState != null) netState.NotifySlide();
+        if (IsAuthority) AudioManager.Play(Sfx.Slide);
     }
 
     private void UpdateSlide()

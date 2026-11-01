@@ -67,6 +67,7 @@ public class InventoryUI : MonoBehaviour
         if (item != null && PlayerContext.Instance?.LocalStats != null)
         {
             item.ApplyBuff(PlayerContext.Instance.LocalStats);
+            AudioManager.Play(Sfx.BuffActivate);
         }
         inventoryManager.RemoveItemAt(index);
     }
