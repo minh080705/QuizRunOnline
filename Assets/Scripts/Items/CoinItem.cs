@@ -94,7 +94,8 @@ public class CoinItem : MonoBehaviour
         if (!other.CompareTag("Player"))
             return;
 
-        NetworkObject playerNetworkObject = other.GetComponent<NetworkObject>();
+        // other là Hitbox (object con của nhân vật, xem PlayerCollisionController) nên tìm lên cha.
+        NetworkObject playerNetworkObject = other.GetComponentInParent<NetworkObject>();
 // other là nhân vật của máy này hoặc bản replicate của người chơi khác: chỉ nhân vật có InputAuthority mới được nhặt coin.
 
         if (playerNetworkObject == null || !playerNetworkObject.HasInputAuthority)
@@ -102,7 +103,7 @@ public class CoinItem : MonoBehaviour
             return;
         }
 
-        CollectBy(other.transform);
+        CollectBy(playerNetworkObject.transform);
     }
 
     // Dùng chung cho nhặt bằng va chạm và nhặt bằng nam châm. Gọi sau khi đã chắc đây là nhân vật của mình.
@@ -115,6 +116,7 @@ public class CoinItem : MonoBehaviour
         CoinCalculator.Instance.UpdateTotalCoin(coinValue);
 
         SpawnEffect.PlayFollowing(pickupEffect, player, effectOffset);
+        AudioManager.Play(Sfx.CoinPickup);
 
         Destroy(gameObject);
         PlayerScoreManager.Instance?.AddCoinScore(coinValue);
