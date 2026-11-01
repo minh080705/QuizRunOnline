@@ -28,7 +28,7 @@ public class LobbyManager : MonoBehaviour, INetworkRunnerCallbacks
             Destroy(gameObject);
             return;
         }
-
+            
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
@@ -103,6 +103,7 @@ public class LobbyManager : MonoBehaviour, INetworkRunnerCallbacks
     {
         await ShutdownRunnerAsync();
         PlayerContext.Instance?.Clear(); // bỏ tham chiếu player của ván vừa rời
+        MatchSettings.Clear(); // cấu hình độ khó thuộc về phòng vừa rời
         CurrentSessions = new List<SessionInfo>();
         await ConnectToLobbyAsync();
     }

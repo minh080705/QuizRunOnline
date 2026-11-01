@@ -19,6 +19,10 @@
         public float BaseSpeed => baseSpeed;
         public float MaxSpeed => maxSpeed;
 
+        [Tooltip("Gia tốc theo độ khó màn đua do chủ phòng chọn: [0] Dễ, [1] Trung bình, [2] Khó. " +
+                 "Mở thẳng RaceScene (không qua phòng) thì dùng accelerationRate ở trên.")]
+        [SerializeField] private float[] accelerationByTrackDifficulty = { 0.12f, 0.2f, 0.3f };
+
         // Tốc độ "tự nhiên" do acceleration sinh ra, không bị buff đụng vào
         private float naturalMoveSpeed;
 
@@ -53,6 +57,9 @@
 
         public override void Spawned()
         {
+            // Đặt trên mọi máy (cả proxy): bộ sinh vật cản ở máy Master đọc gia tốc của người dẫn đầu.
+            ApplyTrackDifficulty();
+
             RacePlayersRegistry.Instance.Register(this);
             if (Object.HasInputAuthority)
             {
@@ -61,6 +68,15 @@
                 naturalMoveSpeed = baseSpeed;
                 moveSpeed = naturalMoveSpeed * buffMultiplier;
             }
+        }
+
+        private void ApplyTrackDifficulty()
+        {
+            if (!MatchSettings.HasValue || accelerationByTrackDifficulty == null) return;
+
+            int tier = (int)MatchSettings.TrackDifficulty;
+            if (tier >= 0 && tier < accelerationByTrackDifficulty.Length)
+                accelerationRate = accelerationByTrackDifficulty[tier];
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)

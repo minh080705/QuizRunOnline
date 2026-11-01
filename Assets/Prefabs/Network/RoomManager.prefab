@@ -48,7 +48,7 @@ MonoBehaviour:
   SortKey: 2448985299
   SendPriority: 1
   EnableInterpolation: 1
-  Flags: 262146
+  Flags: 131074
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 2593845901372055355}
@@ -65,5 +65,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af1a58b559f1df74582781285a999954, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerDataPrefab:
-    RawGuidValue: 456fefc960fc80346b58d16377ac5baf
+  _RaceLength: 0
+  _QuestionDifficulty: 0
+  _TrackDifficulty: 0
