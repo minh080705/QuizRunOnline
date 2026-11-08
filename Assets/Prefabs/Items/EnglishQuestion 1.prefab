@@ -513,6 +513,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   category: 2
+  forceAfterPassMeters: 1
 --- !u!114 &764810519954651555
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -528,7 +529,7 @@ MonoBehaviour:
   enableRotation: 0
   rotationAxis: {x: 0, y: 0, z: 0}
   rotationSpeed: 90
-  enableUpDown: 0
+  enableUpDown: 1
   upDownAmplitude: 0.1
   upDownSpeed: 0.5
   enableSideToSide: 0

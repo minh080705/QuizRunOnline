@@ -32,92 +32,12 @@ MonoBehaviour:
       price: 50
       material: {fileID: 2100000, guid: bb11294bf75124146b43ec9b3308fc5e, type: 2}
   - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
+    icon: {fileID: 21300000, guid: 8d0d2b3ea740c374d813630127b13884, type: 3}
+    price: 500
     prefab:
-      RawGuidValue: 00000000000000000000000000000000
+      RawGuidValue: c1d20191837644d408ad39d79b35d7b4
     skins:
     - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
-      price: 0
-      material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
-  - displayName: "G\u1EA5u m\xE8o - Raccon"
-    icon: {fileID: 21300000, guid: 5e61fec3f8e7bbb4c950b3641c53c1ce, type: 3}
-    price: 10000
-    prefab:
-      RawGuidValue: 00000000000000000000000000000000
-    skins:
-    - displayName: "M\u1EB7c \u0111\u1ECBnh - Default"
-      icon: {fileID: 21300000, guid: debec6d7dc606e649aa3d888b5cad1f3, type: 3}
+      icon: {fileID: 21300000, guid: 8d0d2b3ea740c374d813630127b13884, type: 3}
       price: 0
       material: {fileID: 2100000, guid: 28a3c8fe40369b041b9d33a917f2c516, type: 2}
