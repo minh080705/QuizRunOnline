@@ -87,6 +87,8 @@ public class RoomManager : NetworkBehaviour
                 if (path.Contains(SceneNames.Race))
                 {
                     _sceneLoadRequested = true; // chỉ gọi LoadScene một lần
+                    // Khóa phòng: không ai vào giữa trận (bảng xếp hạng chỉ có MatchSettings.MaxPlayers chỗ, giữ cả người đã rời).
+                    Runner.SessionInfo.IsOpen = false;
                     Runner.LoadScene(SceneRef.FromIndex(i));
                     return;
                 }

@@ -46,6 +46,7 @@ public class LeaderboardUI : MonoBehaviour
         {
             // Tên người chơi (lấy từ hồ sơ đăng nhập) do LeaderboardManager đồng bộ cùng điểm.
             string displayName = LeaderboardManager.Instance.GetName(entries[i].Player);
+            if (entries[i].HasLeft) displayName = LeaderboardManager.FormatLeftName(displayName); // người rời luôn ở cuối bảng
             activeRows[i].SetData(rank: i + 1, displayName: displayName, score: entries[i].Score);
         }
     }

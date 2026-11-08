@@ -18,6 +18,16 @@ public static class MatchSettings
     public const int DefaultRaceLength = 3000;
     public const int RaceLengthStep = 100;
 
+    // Số người tối đa một phòng. Đổi số này thì phải đổi cả [Capacity(3)] trong LeaderboardManager và RaceResultManager.
+    public const int MaxPlayers = 3;
+
+    /// <summary>Kẹp số người chơi vào [1, MaxPlayers].</summary>
+    public static int ClampPlayers(int players)
+    {
+        if (players < 1) return 1;
+        return players > MaxPlayers ? MaxPlayers : players;
+    }
+
     public static bool HasValue { get; private set; }
     public static int RaceLength { get; private set; } = DefaultRaceLength;
     public static Difficulty QuestionDifficulty { get; private set; } = Difficulty.Medium;

@@ -33,13 +33,22 @@ public class SummaryRowUI : MonoBehaviour
         return child != null ? child.GetComponent<TMP_Text>() : null;
     }
 
-    public void Setup(string playerName, int score, int deaths, int coins, bool isLocal)
+    // Hàng của người đã rời trận: tên xám kèm biểu tượng ngắt kết nối, làm mờ cả hàng (điểm vẫn giữ để tham khảo).
+    private const float LeftRowAlpha = 0.45f;
+
+    public void Setup(string playerName, int score, int deaths, int coins, bool isLocal, bool hasLeft = false)
     {
-        if (nameText != null) nameText.text = playerName;
+        if (nameText != null) nameText.text = hasLeft ? LeaderboardManager.FormatLeftName(playerName) : playerName;
         if (scoreText != null) scoreText.text = score.ToString();
         if (deathsText != null) deathsText.text = deaths.ToString();
         if (coinsText != null) coinsText.text = coins.ToString();
 
         if (highlight != null) highlight.SetActive(isLocal);
+
+        if (hasLeft)
+        {
+            if (!TryGetComponent(out CanvasGroup group)) group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = LeftRowAlpha;
+        }
     }
 }

@@ -126,13 +126,13 @@ public class RaceSummaryUI : MonoBehaviour
         }
         else
         {
-            var entries = leaderboard.GetSortedScores(); // đã sắp theo điểm giảm dần
+            var entries = leaderboard.GetSortedScores(); // đã sắp theo điểm giảm dần, người đã rời ở cuối
             Fusion.PlayerRef me = leaderboard.Runner != null ? leaderboard.Runner.LocalPlayer : default;
 
             foreach (LeaderboardEntry entry in entries)
             {
                 SummaryRowUI row = Instantiate(rowPrefab, rowContainer);
-                row.Setup(entry.Name, entry.Score, entry.Deaths, entry.Coins, entry.Player == me);
+                row.Setup(entry.Name, entry.Score, entry.Deaths, entry.Coins, entry.Player == me, entry.HasLeft);
             }
         }
 

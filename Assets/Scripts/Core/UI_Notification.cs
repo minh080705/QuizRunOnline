@@ -2,33 +2,41 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using Fusion;
 
 /// <summary>
-/// Thông báo dạng hàng đợi (mạng và cục bộ), hiển thị tuần tự. Panel luôn active và chỉ ẩn/hiện bằng CanvasGroup.alpha
+/// Thông báo dạng hàng đợi, hiển thị tuần tự trên máy này (vd. "Bạn còn 2 mạng!", "PlayerA đã rời trận").
+/// Không qua mạng: sự kiện cần báo cho mọi người (như có người rời trận) thì mỗi máy tự phát hiện rồi tự gọi ShowLocalMessage,
+/// nên mỗi máy chỉ hiện đúng một lần.
+///
+/// Gắn thẳng lên object chữ thông báo (vd. MainNotification trong RaceScene): bỏ trống notificationText thì tự lấy TMP_Text
+/// trên object hoặc object con, bỏ trống canvasGroup thì tự thêm. Object luôn active, chỉ ẩn/hiện bằng CanvasGroup.alpha
 /// để các component con dùng chung parent vẫn nhận được Start/OnEnable.
 /// </summary>
-public class UI_Notification : NetworkBehaviour
+public class UI_Notification : MonoBehaviour
 {
     public static UI_Notification Instance { get; private set; }
 
     [Header("UI References")]
-    [SerializeField] private GameObject notificationPanel;
-    [SerializeField] private TextMeshProUGUI notificationText;
+    [SerializeField] private TMP_Text notificationText;
     [SerializeField] private CanvasGroup canvasGroup;
 
     [Header("Settings")]
     [SerializeField] private float displayDuration = 2f;
     [SerializeField] private float fadeDuration = 0.3f;
 
-    private Queue<string> messageQueue = new Queue<string>();
+    private readonly Queue<string> messageQueue = new Queue<string>();
     private bool isShowing = false;
 
     void Awake()
     {
         if (Instance == null) Instance = this;
 
+        if (notificationText == null) notificationText = GetComponentInChildren<TMP_Text>(true);
+        if (canvasGroup == null && !TryGetComponent(out canvasGroup)) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+
         canvasGroup.alpha = 0f;
+        canvasGroup.blocksRaycasts = false; // chỉ là chữ, không chặn thao tác vuốt/bấm
+        canvasGroup.interactable = false;
     }
 
     void OnDestroy()
@@ -36,26 +44,10 @@ public class UI_Notification : NetworkBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // Dùng cho: nhận vật phẩm tăng tốc, nhận khiên, nhận x2 vàng, đã sử dụng vật phẩm
     public void ShowLocalMessage(string message)
     {
-        Enqueue(message);
-    }
+        if (notificationText == null) return;
 
-    // Dùng cho: player rời đường đua, player về đích, player bất tỉnh
-    public void ShowNetworkMessage(string message)
-    {
-        RPC_ShowNetworkMessage(message);
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.All)]
-    private void RPC_ShowNetworkMessage(string message)
-    {
-        Enqueue(message);
-    }
-
-    private void Enqueue(string message)
-    {
         messageQueue.Enqueue(message);
         if (!isShowing)
         {

@@ -133,7 +133,7 @@ public class LobbyManager : MonoBehaviour, INetworkRunnerCallbacks
         {
             GameMode = GameMode.Shared,
             SessionName = roomName,
-            PlayerCount = maxPlayers,
+            PlayerCount = MatchSettings.ClampPlayers(maxPlayers),
             SceneManager = _runner.GetComponent<NetworkSceneManagerDefault>()
         });
 
@@ -148,9 +148,16 @@ public class LobbyManager : MonoBehaviour, INetworkRunnerCallbacks
         _runner.Spawn(playerDataPrefab, inputAuthority: _runner.LocalPlayer); // ← tự spawn cho chính mình
         return true;
     }
+    // Fusion gọi hàm này trên MỌI máy còn lại trong phòng, nên mỗi máy tự hiện thông báo (không cần RPC).
+    // UI_Notification chỉ có trong RaceScene; ở LobbyScene danh sách người chơi tự cập nhật nên không cần báo.
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
     {
-        UI_Notification.Instance?.ShowNetworkMessage("1 đối thủ đã thoát trận đấu!");
+        if (UI_Notification.Instance == null) return;
+
+        // Bảng điểm (do Master giữ) vẫn còn tên người vừa rời; họ chưa kịp báo điểm lần nào thì dùng tên chung.
+        LeaderboardManager board = LeaderboardManager.Instance;
+        string name = board != null && board.TryGetName(player, out string n) && !string.IsNullOrEmpty(n) ? n : "Một người chơi";
+        UI_Notification.Instance.ShowLocalMessage($"{name} đã rời trận");
     }
     public async Task<bool> JoinRoom(string roomName)
     {

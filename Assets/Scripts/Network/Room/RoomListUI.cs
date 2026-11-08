@@ -25,6 +25,7 @@ public class RoomListUI : MonoBehaviour
     {
         Instance = this;
         if (emptyText != null) emptyText.SetActive(false); // chưa nhận danh sách thì chưa kết luận là "không có phòng"
+        if (maxPlayersInput != null) maxPlayersInput.characterLimit = 1; // tối đa MatchSettings.MaxPlayers (1 chữ số)
     }
 
     void OnEnable()
@@ -86,7 +87,8 @@ public class RoomListUI : MonoBehaviour
             ? "Room_" + Random.Range(1000, 9999)
             : roomNameInput.text;
 
-        int maxPlayers = int.TryParse(maxPlayersInput.text, out int val) ? val : 4;
+        int maxPlayers = int.TryParse(maxPlayersInput.text, out int val) ? MatchSettings.ClampPlayers(val) : MatchSettings.MaxPlayers;
+        maxPlayersInput.text = maxPlayers.ToString(); // hiện lại số đã kẹp nếu người chơi nhập quá giới hạn
 
         bool success = await LobbyManager.Instance.CreateRoom(roomName, maxPlayers);
         if (success)

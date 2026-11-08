@@ -156,7 +156,7 @@ public class HandlePodiumPosArrange : MonoBehaviour
         if (leaderboard == null || leaderboard.Runner == null) return -1;
 
         PlayerRef me = leaderboard.Runner.LocalPlayer;
-        var sorted = leaderboard.GetSortedScores();
+        var sorted = leaderboard.GetSortedActiveScores(); // người đã rời trận không chiếm bục
 
         for (int i = 0; i < sorted.Count; i++)
         {

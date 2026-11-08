@@ -101,7 +101,7 @@ public class TracksSpawner : MonoBehaviour
 
         for (int i = 0; i < tracksBehind; i++)
         {
-            float zPos = focusZ - (trackLength * 0.5f) - (i * trackLength);
+            float zPos = focusZ - (i + 1) * trackLength; // cách track giữa đúng bội số chiều dài, không đè nhau
             GameObject t = GetFromPool();
             if (t == null) break;
             t.transform.position = new Vector3(0f, 0f, zPos);
@@ -110,7 +110,7 @@ public class TracksSpawner : MonoBehaviour
 
         for (int i = 0; i < tracksAhead; i++)
         {
-            float zPos = focusZ + (trackLength * 0.5f) + (i * trackLength);
+            float zPos = focusZ + (i + 1) * trackLength;
             GameObject t = GetFromPool();
             if (t == null) break;
             t.transform.position = new Vector3(0f, 0f, zPos);
