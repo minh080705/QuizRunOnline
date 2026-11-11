@@ -203,6 +203,10 @@ MonoBehaviour:
   baseSpeed: 15
   accelerationRate: 0.3
   maxSpeed: 1000
+  accelerationByTrackDifficulty:
+  - 0.12
+  - 0.2
+  - 0.3
   buffMultiplier: 1
   isDead: 0
   canMove: 0
@@ -251,8 +255,8 @@ MonoBehaviour:
   inputHandler: {fileID: 7991362040454432405}
   collisionController: {fileID: 6946167055397293140}
   playerSlide: {fileID: 3601177375179070141}
-  jumpHeight: 3
-  jumpDuration: 1
+  jumpHeight: 2
+  jumpDuration: 1.2
   jumpCurve:
     serializedVersion: 2
     m_Curve:
@@ -266,8 +270,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.6499844
-      value: 0.28531015
+      time: 0.49382907
+      value: 1.0037074
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -336,11 +340,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   col: {fileID: 6664392264524385675}
   normalCenter: {x: 0, y: 0.5, z: 0}
-  normalDirection: 1
+  normalHeight: 1.15
+  normalRadius: 0.24
+  jumpLift: 0.43
+  logJumpMeasurement: 1
   slideCenter: {x: 0, y: 0.2, z: 0}
-  slideDirection: 2
-  jumpCenter: {x: 0, y: 1, z: 0}
-  jumpDirection: 1
+  slideHeight: 0.8
+  slideRadius: 0.2
+  slideTiltAngle: 90
+  slideTransitionTime: 0.15
 --- !u!114 &1628183122088435461
 MonoBehaviour:
   m_ObjectHideFlags: 0

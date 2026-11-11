@@ -25,11 +25,11 @@ public class ShieldBuffItem : MonoBehaviour
         if (collected) return;
         if (!other.CompareTag("Player")) return;
 
-        PlayerStats stats = other.GetComponent<PlayerStats>();
+        PlayerStats stats = other.GetComponentInParent<PlayerStats>(); // other là Hitbox, object con của nhân vật
         if (stats == null) return;
         if (!stats.Object.HasStateAuthority) return;
 
-        InventoryManager targetInventory = other.GetComponent<InventoryManager>();
+        InventoryManager targetInventory = stats.GetComponent<InventoryManager>();
         if (targetInventory == null) return;
 
         targetInventory.AddItem(shieldBuff);
@@ -38,7 +38,8 @@ public class ShieldBuffItem : MonoBehaviour
         // Item là object cục bộ của máy này; tới đây chắc chắn là player CỦA MÌNH nhặt (người chơi khác đã bị lọc ở
         // HasStateAuthority), nên chỉ ẩn bản trên máy mình, máy người khác vẫn thấy item của họ.
         collected = true;
-        SpawnEffect.PlayFollowing(pickupEffect, other.transform, effectOffset);
+        SpawnEffect.PlayFollowing(pickupEffect, stats.transform, effectOffset);
+        AudioManager.Play(Sfx.ItemPickup);
         Destroy(gameObject);
     }
 }

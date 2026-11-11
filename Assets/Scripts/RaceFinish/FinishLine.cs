@@ -39,7 +39,7 @@ public class FinishLine : NetworkBehaviour
         if (!other.CompareTag("Player"))
             return;
 
-        NetworkObject playerObject = other.GetComponent<NetworkObject>();
+        NetworkObject playerObject = other.GetComponentInParent<NetworkObject>(); // other là Hitbox, object con của nhân vật
         if (playerObject == null)
             return;
 
@@ -56,6 +56,7 @@ public class FinishLine : NetworkBehaviour
 
         // Hiệu ứng chúc mừng chỉ phát trên máy của chính người về đích.
         SpawnEffect.Instance?.PlayCorrectEffect(playerObject.gameObject);
+        AudioManager.Play(Sfx.RaceFinish);
 
         RaceResultManager.Instance.ReportFinish();
     }

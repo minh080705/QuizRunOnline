@@ -17,11 +17,7 @@ using UnityEngine;
 /// </summary>
 public static class SpawnPlanner
 {
-    private enum RowPattern { Empty, Single, Double, Staggered, LowWall, Overhead, Mixed }
-
-    // ======================================================================
-    // KHỞI TẠO
-    // ======================================================================
+    private enum RowPattern { Empty, Single, Double, Staggered, LowWall, Overhead, Mixed, Question }
 
     public static PlannerState InitState(SpawnProfile profile, float trackStartZ)
     {
@@ -42,10 +38,6 @@ public static class SpawnPlanner
             NextId = 0,
         };
     }
-
-    // ======================================================================
-    // LẬP KẾ HOẠCH MỘT HÀNG
-    // ======================================================================
 
     /// <summary>
     /// Sinh hàng vật cản tại st.NextRowZ (+ coin/item trong khoảng trống phía sau nó) vào output rồi tiến st.NextRowZ.
@@ -69,10 +61,16 @@ public static class SpawnPlanner
             0, laneCount - 1);
         bool actionOk = !hasPrev || !st.LastRowAction || timeGap >= profile.ActionLockTime;
 
-        // ---- Chọn mẫu ----
         RowPattern pattern;
         bool force = false;
-        if (st.ChainRemaining > 0)
+        // Hàng câu hỏi không chen vào giữa chuỗi so le.
+        bool questionRow = st.ChainRemaining == 0 && z >= st.NextQuestionZ
+                           && profile.questionPrefabs != null && profile.questionPrefabs.Length > 0;
+        if (questionRow)
+        {
+            pattern = RowPattern.Question;
+        }
+        else if (st.ChainRemaining > 0)
         {
             pattern = RowPattern.Single; // chuỗi so le: mỗi hàng ép phải đổi làn
             force = true;
@@ -83,7 +81,6 @@ public static class SpawnPlanner
             pattern = PickPattern(profile, p, actionOk);
         }
 
-        // ---- Dựng hàng ----
         int freeMask = all;
         int passableMask = all;
         float rowLength = 0f;
@@ -121,13 +118,19 @@ public static class SpawnPlanner
                 else
                     pattern = RowPattern.Empty;
                 break;
+
+            case RowPattern.Question:
+                // Không chặn làn nào (freeMask = all): khoảng trống trước/sau vẫn đặt coin được.
+                BuildQuestionRow(profile, ref st, laneCount, z, output);
+                rowLength = profile.questionRowLength;
+                st.NextQuestionZ = z + profile.questionEveryMeters.Evaluate(p) * Random.Range(0.8f, 1.2f);
+                break;
         }
 
         // Chuỗi so le chỉ bắt đầu khi hàng đầu của chuỗi dựng được.
         if (pattern == RowPattern.Staggered)
             st.ChainRemaining = Random.Range(2, 4);
 
-        // ---- Coin / item trong khoảng trống giữa hàng trước và hàng này ----
         if (hasPrev)
         {
             float zStart = st.LastRowZ + st.LastRowLength * 0.5f + profile.coinPadding;
@@ -148,12 +151,13 @@ public static class SpawnPlanner
             AddEntry(output, ref st, SpawnKind.Coin, 0, CoinPattern.JumpArc, count, profile.laneX[lane], z, arcLength);
         }
 
-        // ---- Khoảng cách tới hàng kế ----
         float gap = Mathf.Max(profile.minRowGap, profile.rowGapSeconds.Evaluate(p) * v);
         if (action)
             gap = Mathf.Max(gap, profile.ActionLockTime * v); // hồi lại sau khi nhảy/trượt
         if (st.ChainRemaining > 0)
             gap = Mathf.Max(gap * 0.85f, (profile.laneChangeTime + profile.reactionMargin) * v * 1.1f);
+        if (pattern == RowPattern.Question)
+            gap = Mathf.Max(gap, profile.questionRowClearSeconds * v);
         gap = Mathf.Max(gap, rowLength + 2f * profile.coinPadding);
 
         st.LastRowZ = z;
@@ -164,10 +168,6 @@ public static class SpawnPlanner
         st.LastRowAction = action;
         st.NextRowZ = z + gap;
     }
-
-    // ======================================================================
-    // CHỌN MẪU
-    // ======================================================================
 
     private static RowPattern PickPattern(SpawnProfile profile, float p, bool actionOk)
     {
@@ -199,10 +199,6 @@ public static class SpawnPlanner
         if ((roll -= wOver) < 0f) return RowPattern.Overhead;
         return RowPattern.Mixed;
     }
-
-    // ======================================================================
-    // DỰNG HÀNG VẬT CẢN
-    // ======================================================================
 
     /// <summary>Chặn blockCount làn bằng vật cản BlockLane, chọn tổ hợp mà từ hàng trước vẫn tới được.</summary>
     private static bool TryBlockRow(SpawnProfile profile, ref PlannerState st, int laneCount, int all, int blockCount,
@@ -279,6 +275,27 @@ public static class SpawnPlanner
         }
     }
 
+    /// <summary>
+    /// Hàng câu hỏi: mỗi làn một câu, người chơi bắt buộc chạm một câu (QuestionTrigger ẩn các câu còn lại của hàng).
+    /// Có nhiều loại prefab (Toán, Tiếng Anh...) thì mỗi loại xuất hiện ít nhất một lần nếu đủ làn, vị trí xáo ngẫu nhiên,
+    /// để người chơi được chọn loại câu hỏi.
+    /// </summary>
+    private static void BuildQuestionRow(SpawnProfile profile, ref PlannerState st, int laneCount, float z,
+        List<SpawnEntry> output)
+    {
+        int prefabCount = profile.questionPrefabs.Length;
+        var pool = new List<int>(prefabCount);
+        for (int i = 0; i < prefabCount; i++) pool.Add(i);
+        Shuffle(pool);
+
+        var variants = new List<int>(laneCount);
+        for (int lane = 0; lane < laneCount; lane++) variants.Add(pool[lane % prefabCount]);
+        Shuffle(variants);
+
+        for (int lane = 0; lane < laneCount; lane++)
+            AddEntry(output, ref st, SpawnKind.Question, variants[lane], CoinPattern.Line, 1, profile.laneX[lane], z, 0f);
+    }
+
     /// <summary>Một làn chặn hẳn, một làn thấp (nhảy qua), còn lại trống.</summary>
     private static bool TryMixedRow(SpawnProfile profile, ref PlannerState st, int laneCount, int all, int maxShift,
         float z, List<SpawnEntry> output, out int freeMask, out int passableMask, out float rowLength)
@@ -321,10 +338,6 @@ public static class SpawnPlanner
         return false;
     }
 
-    // ======================================================================
-    // COIN VÀ ITEM TRONG KHOẢNG TRỐNG
-    // ======================================================================
-
     private static void FillGap(SpawnProfile profile, ref PlannerState st, float p, float v, int laneCount, int all,
         int freeMask, float rowZ, float zStart, float zEnd, List<SpawnEntry> output)
     {
@@ -333,16 +346,9 @@ public static class SpawnPlanner
 
         float midZ = (zStart + zEnd) * 0.5f;
 
-        // ---- Item (tối đa một cái mỗi khoảng trống), đặt giữa khoảng trống ở một làn trống ----
+        // Câu hỏi không còn đặt ở đây mà thành hàng riêng phủ cả đường (RowPattern.Question).
         int itemLane = -1;
-        if (rowZ >= st.NextQuestionZ && profile.questionPrefabs != null && profile.questionPrefabs.Length > 0)
-        {
-            itemLane = RandomLane(freeMask, laneCount);
-            AddEntry(output, ref st, SpawnKind.Question, Random.Range(0, profile.questionPrefabs.Length),
-                CoinPattern.Line, 1, profile.laneX[itemLane], midZ, 0f);
-            st.NextQuestionZ = rowZ + profile.questionEveryMeters.Evaluate(p) * Random.Range(0.8f, 1.2f);
-        }
-        else if (rowZ >= st.NextBuffZ && profile.buffPrefabs != null && profile.buffPrefabs.Length > 0)
+        if (rowZ >= st.NextBuffZ && profile.buffPrefabs != null && profile.buffPrefabs.Length > 0)
         {
             itemLane = RandomLane(freeMask, laneCount);
             AddEntry(output, ref st, SpawnKind.Buff, Random.Range(0, profile.buffPrefabs.Length),
@@ -350,7 +356,6 @@ public static class SpawnPlanner
             st.NextBuffZ = rowZ + profile.buffEveryMeters * Random.Range(0.8f, 1.2f);
         }
 
-        // ---- Coin ----
         if (profile.coinPrefab == null || Random.value >= profile.coinChance.Evaluate(p)) return;
 
         int coinMask = itemLane >= 0 ? freeMask & ~Bit(itemLane) : freeMask; // không đặt coin chồng lên item
@@ -400,10 +405,6 @@ public static class SpawnPlanner
         float firstZ = zStart + (usable - length) * 0.5f;
         AddEntry(output, ref st, SpawnKind.Coin, variant, pattern, count, profile.laneX[lane], firstZ, length);
     }
-
-    // ======================================================================
-    // TIỆN ÍCH
-    // ======================================================================
 
     private static void AddEntry(List<SpawnEntry> output, ref PlannerState st, SpawnKind kind, int variant,
         CoinPattern pattern, int count, float x, float z, float length)
@@ -469,10 +470,6 @@ public static class SpawnPlanner
         }
         return true;
     }
-
-    // ======================================================================
-    // KIỂM THỬ BẤT BIẾN (chạy trong Editor, không cần chơi game)
-    // ======================================================================
 
     private struct SimObstacle { public int lane; public float zMin; public float zMax; }
 

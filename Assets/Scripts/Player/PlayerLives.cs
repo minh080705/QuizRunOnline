@@ -100,13 +100,10 @@ public class PlayerLives : NetworkBehaviour
         else
         {
             UI_Notification.Instance?.ShowLocalMessage("Bạn đã hết mạng!");
+            AudioManager.Play(Sfx.Eliminated);
             StartCoroutine(EliminationRoutine());
         }
     }
-
-    // =========================================================
-    // HỒI SINH
-    // =========================================================
 
     private IEnumerator RespawnRoutine()
     {
@@ -154,10 +151,6 @@ public class PlayerLives : NetworkBehaviour
         else
             Debug.LogWarning("[PlayerLives] Chưa gán Respawn Shield: nhân vật sẽ hồi sinh mà không có khiên.");
     }
-
-    // =========================================================
-    // BỊ LOẠI
-    // =========================================================
 
     private IEnumerator EliminationRoutine()
     {

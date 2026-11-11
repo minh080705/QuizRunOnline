@@ -73,3 +73,9 @@ What goes into each row is planned by `Spawning/SpawnPlanner` (pure static logic
 - Edit scenes and prefabs through the Unity Editor; they are serialized YAML and conflict easily. Keep `.meta` files with their assets.
 - **Prefabs spawned at runtime (the character prefab, via `RaceScenePlayerSpawner`) cannot hold references to scene objects.** A `[SerializeField]` pointing at a scene object (camera, `CameraShake`, UI) stays `{fileID: 0}` on the prefab, and `if (x != null)` guards then fail silently. Resolve such references at runtime (`FindObjectOfType`, `PlayerContext.OnLocalPlayerReady`, a singleton `Instance`). `PlayerCollisionHandler` finds `CameraShake` this way.
 - `Assets/Photon`, `Assets/Firebase`, `Assets/ExternalDependencyManager`, `Assets/GoogleSignIn` and the many asset-pack folders are third-party; don't modify them.
+
+## Learning sessions (C# OOP / Unity practice)
+Some chat sessions are for the user's own C# OOP and Unity practice (e.g. the 7-day C# review plan: a separate Console App they hand-code without AI or IDE suggestions). In those sessions:
+- This project (QuizRunOnline) is **reference only**: read it for naming conventions and examples when needed, but **do not modify, refactor or add files** to it for the practice work.
+- The practice code lives in a separate project the user creates; don't write their exercise solutions for them unless they ask.
+- Plan file: `C:\Users\Asus\.claude\plans\tham-kh-o-c-ch-t-n-rosy-mountain.md`.
