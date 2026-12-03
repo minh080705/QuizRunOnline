@@ -114,3 +114,6 @@ Assets/Firebase/Plugins/x86_64/FirebaseCppApp-13_17_0.bundle
 # Cấu hình Firebase (không đưa lên repo công khai)
 Assets/Resources/google-services.json*
 Assets/StreamingAssets/google-services-desktop.json*
+
+# Worktree của Claude Code (bản sao project, không commit)
+Assets/Scripts/.claude/

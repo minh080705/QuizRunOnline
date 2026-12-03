@@ -18,12 +18,16 @@ public class EffectFollower : MonoBehaviour
     /// <summary>Hệ hạt của bản sao này.</summary>
     public ParticleSystem Particles { get; private set; }
 
+    /// <summary>Thời gian từ lúc phát tới khi hạt cuối cùng tắt (giây), SpawnEffect tính sẵn khi tạo bản sao.</summary>
+    public float Lifetime { get; private set; }
+
     public bool InUse => inUse;
 
-    public void Init(ParticleSystem prefabKey, ParticleSystem particles)
+    public void Init(ParticleSystem prefabKey, ParticleSystem particles, float lifetime)
     {
         PrefabKey = prefabKey;
         Particles = particles;
+        Lifetime = lifetime;
     }
 
     public void Begin(Transform followTarget, Vector3 followOffset, float lifetime)

@@ -5,7 +5,7 @@ using UnityEngine;
 /// Bù độ trễ HIỂN THỊ cho nhân vật của người chơi khác (proxy): đẩy root của proxy về phía trước (+Z) một đoạn
 /// bằng Speed * lead, để mắt người chơi thấy nó gần với vị trí thật hơn.
 ///
-/// lead = clamp(baseLead + latencyScale * (RTT_mình + RTT_họ) / 2, 0, maxLead)
+/// lead = min(baseLead + latencyScale * (RTT_mình + RTT_họ) / 2, maxLead)
 /// - RTT_mình: NetworkRunner.GetPlayerRtt(LocalPlayer). Shared Mode chỉ đọc được RTT của chính máy mình.
 /// - RTT_họ: PlayerNetworkState.PingMs, do máy của họ tự đăng lên biến mạng.
 ///
@@ -82,7 +82,7 @@ public class ProxyLagCompensator : MonoBehaviour
         float theirRttSeconds = state.PingMs / 1000f;
         if (speed > MinSpeed)
         {
-            lead = Mathf.Clamp(baseLead + latencyScale * (myRttSeconds + theirRttSeconds) * 0.5f, 0f, maxLead);
+            lead = Mathf.Min(baseLead + latencyScale * (myRttSeconds + theirRttSeconds) * 0.5f, maxLead);
             target = speed * lead;
         }
 

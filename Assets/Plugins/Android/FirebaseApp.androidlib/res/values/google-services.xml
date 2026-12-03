@@ -6,6 +6,6 @@
   <string name="google_api_key" translatable="false">AIzaSyDt4bnog3t09iwYY5SzBWeAiNGkqeFIMwk</string>
   <string name="google_crash_reporting_api_key" translatable="false">AIzaSyDt4bnog3t09iwYY5SzBWeAiNGkqeFIMwk</string>
   <string name="google_app_id" translatable="false">1:270150841576:android:8e4305bc7415bbeea3c55d</string>
-  <string name="default_android_client_id" translatable="false">270150841576-q9fgm6ku1rdgeosec8rl9km83bjig9ma.apps.googleusercontent.com</string>
+  <string name="default_android_client_id" translatable="false">270150841576-bc6lg1h0n9ec6f8g9k194esrvj5mb4m4.apps.googleusercontent.com</string>
   <string name="default_web_client_id" translatable="false">270150841576-d6itrll3giasn86k1gad4j3qnoknmj1n.apps.googleusercontent.com</string>
 </resources>

@@ -36,6 +36,11 @@ public class AccountUI : MonoBehaviour
 
     private async void Start()
     {
+        // StatusText nằm trong ProfilePanel, bị ẩn ở màn hình đăng nhập: mọi thông báo lúc đăng nhập (đang đăng nhập,
+        // mất mạng, thất bại) không hiện ra và người chơi tưởng game treo. Đưa nó ra Canvas để hiện ở cả hai panel.
+        if (statusText != null && profilePanel != null && statusText.transform.IsChildOf(profilePanel.transform))
+            statusText.transform.SetParent(profilePanel.transform.parent, false);
+
         signInButton.onClick.AddListener(OnSignInClicked);
         saveNameButton.onClick.AddListener(OnSaveNameClicked);
         signOutButton.onClick.AddListener(OnSignOutClicked);
@@ -91,24 +96,46 @@ public class AccountUI : MonoBehaviour
 
     private async void OnSignInClicked()
     {
+        // Mất mạng thì Google/Firebase/Firestore không trả lời (chỉ hết hạn chờ mới báo lỗi): báo ngay, không bắt đầu đăng nhập.
+        if (BackendMode.UseFirebase && Application.internetReachability == NetworkReachability.NotReachable)
+        {
+            SetStatus(NoNetworkMessage);
+            return;
+        }
+
         signInButton.interactable = false;
         SetStatus("Đang đăng nhập...");
 
-        if (await AuthService.Instance.SignInAsync())
+        try
         {
-            if (await LoadProfileAsync())
+            if (await AuthService.Instance.SignInAsync())
             {
-                SceneManager.LoadScene(SceneNames.Menu); // vừa đăng nhập xong: vào menu
-                return;
+                if (await LoadProfileAsync())
+                {
+                    SceneManager.LoadScene(SceneNames.Menu); // vừa đăng nhập xong: vào menu
+                    return;
+                }
+            }
+            else
+            {
+                SetStatus(SignInFailedMessage());
             }
         }
-        else
+        catch (System.Exception e)
         {
-            SetStatus("Đăng nhập thất bại.");
+            // async void: lỗi lọt ra ngoài sẽ bỏ qua dòng mở lại nút bên dưới và làm treo màn hình đăng nhập.
+            Debug.LogError($"[AccountUI] Đăng nhập lỗi: {e}");
+            SetStatus(SignInFailedMessage());
         }
 
         signInButton.interactable = true;
     }
+
+    private const string NoNetworkMessage = "Không có kết nối mạng. Bật Wi-Fi hoặc dữ liệu di động rồi thử lại.";
+
+    // Mạng mất giữa chừng (sau khi đã bấm đăng nhập) thì nói rõ lý do.
+    private static string SignInFailedMessage() =>
+        Application.internetReachability == NetworkReachability.NotReachable ? NoNetworkMessage : "Đăng nhập thất bại.";
 
     /// <summary>Nạp hồ sơ; trả về false nếu không tải được.</summary>
     private async System.Threading.Tasks.Task<bool> LoadProfileAsync()
@@ -117,7 +144,9 @@ public class AccountUI : MonoBehaviour
         var profile = await UserProfileService.Instance.LoadOrCreateAsync();
         if (profile == null)
         {
-            SetStatus("Không tải được hồ sơ.");
+            SetStatus(Application.internetReachability == NetworkReachability.NotReachable
+                ? NoNetworkMessage
+                : "Không tải được hồ sơ. Kiểm tra kết nối mạng rồi thử lại.");
             ShowPanel(false);
             return false;
         }

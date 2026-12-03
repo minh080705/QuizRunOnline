@@ -472,7 +472,7 @@ MonoBehaviour:
   playerJump: {fileID: 0}
   proxyLeadEnabled: 1
   latencyScale: 0.9
-  baseLead: 0.05
+  baseLead: 0.1
   maxLead: 0.25
   leadSmoothTime: 0.15
   debugProxyLead: 0
@@ -646,7 +646,7 @@ SkinnedMeshRenderer:
   m_GameObject: {fileID: 2955465881197443709}
   m_Enabled: 1
   m_CastShadows: 1
-  m_ReceiveShadows: 1
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1

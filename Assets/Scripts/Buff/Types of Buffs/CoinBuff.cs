@@ -54,6 +54,13 @@ public class CoinBuff : Buff
             magnetModel, modelLocalPosition, modelLocalEuler, modelLocalScale);
     }
 
+    // Người chơi khác chỉ thấy model nam châm sau lưng, không hút coin (CoinMagnet chỉ chạy trên máy người dùng buff).
+    public override GameObject CreateRemoteVisual(Transform player)
+    {
+        if (magnetModel == null) return null;
+        return CoinMagnet.CreateModel(player, magnetModel, modelLocalPosition, modelLocalEuler, modelLocalScale);
+    }
+
     // Ô Buff Effect Prefab của lớp Buff không dùng cho Coin Buff (PlayerBuffManager sẽ sinh nó ngay chân nhân vật):
     private void OnValidate()
     {

@@ -1,11 +1,14 @@
 using UnityEditor;
+using UnityEditor.Rendering;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Công cụ dùng một lần: cấu hình 4 mức chất lượng "Low" / "Medium" / "High" / "Ultra" trong Project Settings > Quality cho bảng
 /// Cài đặt (GraphicsQualitySettings). Menu: Tools > QuizRun > Setup Graphics Quality.
 /// - Chỉ 4 mức này được đưa vào bản Android (Very Low / Very High bị loại khỏi Android); Android mặc định Medium.
 /// - Editor và bản Windows không đổi gì ngoài thông số của 4 mức này (Editor đang dùng Ultra nên thấy đúng như mức Siêu cao).
+/// - Đặt luôn Tier Settings của Android (Project Settings > Graphics) giống máy tính, xem SetupAndroidTiers.
 /// Ghi bằng SerializedObject vào ProjectSettings/QualitySettings.asset (Unity không có API công khai cho việc này).
 /// Chạy lại nhiều lần không sao. Xem kết quả ở Edit > Project Settings > Quality.
 /// </summary>
@@ -98,8 +101,28 @@ public static class SetupGraphicsQuality
         if (mediumIndex >= 0) SetAndroidDefault(so.FindProperty("m_PerPlatformDefaultQuality"), mediumIndex);
 
         so.ApplyModifiedPropertiesWithoutUndo();
+        SetupAndroidTiers();
         AssetDatabase.SaveAssets();
         Debug.Log("[SetupGraphicsQuality] Đã cấu hình 4 mức Low / Medium / High / Ultra cho Android. Xem ở Edit > Project Settings > Quality.");
+    }
+
+    // Tier Settings (Project Settings > Graphics > Tier Settings, tab Android). Mặc định Unity hạ chất lượng cho điện thoại:
+    // Standard shader dùng công thức ánh sáng đơn giản hơn và tắt bóng nhiều tầng (cascade). Vì vậy dù chọn Ultra, bản Android
+    // vẫn kém Editor (Editor dùng thiết lập của máy tính): phần lớn vật liệu trong game là Standard shader, còn bóng một tầng
+    // trải trên 80 m thì rất mờ. Đặt giống máy tính cho cả 3 tier.
+    // Đây là thiết lập chung, áp cho MỌI mức chất lượng (kể cả Thấp), nên máy yếu cũng tốn thêm một chút GPU.
+    private static void SetupAndroidTiers()
+    {
+        GraphicsTier[] tiers = { GraphicsTier.Tier1, GraphicsTier.Tier2, GraphicsTier.Tier3 };
+        foreach (GraphicsTier tier in tiers)
+        {
+            TierSettings t = EditorGraphicsSettings.GetTierSettings(BuildTargetGroup.Android, tier);
+            t.standardShaderQuality = ShaderQuality.High;
+            t.cascadedShadowMaps = true;
+            t.reflectionProbeBoxProjection = true;
+            t.reflectionProbeBlending = true;
+            EditorGraphicsSettings.SetTierSettings(BuildTargetGroup.Android, tier, t);
+        }
     }
 
     private static void SetAndroidExcluded(SerializedProperty platforms, bool excluded)

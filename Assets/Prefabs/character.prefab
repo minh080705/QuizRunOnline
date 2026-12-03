@@ -474,7 +474,7 @@ MonoBehaviour:
   playerJump: {fileID: 0}
   proxyLeadEnabled: 1
   latencyScale: 0.9
-  baseLead: 0.05
+  baseLead: 0.1
   maxLead: 0.25
   leadSmoothTime: 0.15
   debugProxyLead: 0

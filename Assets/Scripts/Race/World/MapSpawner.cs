@@ -1,9 +1,13 @@
 using System.Collections.Generic;
+using Fusion;
 using UnityEngine;
 
 /// <summary>
 /// Dựng map theo từng khối dài blockLength quanh "tâm thế giới" (WorldFocus). Giữ khối chứa điểm cách lookAhead mét phía trước
 /// và khối liền trước. Khối bị gỡ được tắt và giữ lại trong pool theo từng prefab, tránh Instantiate/Destroy hàng nghìn object mỗi khối.
+///
+/// Mọi máy trong phòng thấy cùng một map ở cùng một khối: map của khối được tính từ seed chung (tên phòng Fusion, giống nhau
+/// ở mọi máy) và số thứ tự khối, nên không cần gửi gì qua mạng và người vào sau hay người xem cũng thấy đúng.
 /// </summary>
 public class MapSpawner : MonoBehaviour
 {
@@ -32,6 +36,10 @@ public class MapSpawner : MonoBehaviour
     private float originZ;
     private bool originKnown;
     private int lastBlockKey = int.MinValue;
+
+    // Seed chung của trận, lấy từ tên phòng. Chưa có (chạy không mạng) thì chọn ngẫu nhiên như trước.
+    private uint sessionSeed;
+    private bool seedResolved;
 
     void OnEnable()
     {
@@ -93,7 +101,7 @@ public class MapSpawner : MonoBehaviour
     {
         if (!blockMapIndex.TryGetValue(block, out int mapIndex))
         {
-            mapIndex = Random.Range(0, maps.Length);
+            mapIndex = PickMapIndex(block);
             blockMapIndex[block] = mapIndex;
         }
 
@@ -121,6 +129,48 @@ public class MapSpawner : MonoBehaviour
         }
 
         blocks[block] = instance;
+    }
+
+    // Cùng seed + cùng khối -> cùng map trên mọi máy. Không dùng UnityEngine.Random hay string.GetHashCode vì kết quả có
+    // thể khác giữa Editor (Mono) và Android (IL2CPP); hàm băm tự viết dưới đây cho kết quả giống nhau ở mọi nền tảng.
+    int PickMapIndex(int block)
+    {
+        if (!seedResolved) ResolveSeed();
+        if (!seedResolved) return Random.Range(0, maps.Length);
+
+        uint h = Mix(sessionSeed ^ unchecked((uint)block * 0x9E3779B9u));
+        return (int)(h % (uint)maps.Length);
+    }
+
+    void ResolveSeed()
+    {
+        NetworkRunner runner = LobbyManager.Instance != null ? LobbyManager.Instance.Runner : null;
+        if (runner == null || !runner.IsRunning || runner.SessionInfo == null || !runner.SessionInfo.IsValid) return;
+
+        string room = runner.SessionInfo.Name;
+        if (string.IsNullOrEmpty(room)) return;
+
+        // FNV-1a trên từng ký tự của tên phòng.
+        uint hash = 2166136261u;
+        for (int i = 0; i < room.Length; i++)
+            hash = unchecked((hash ^ room[i]) * 16777619u);
+
+        sessionSeed = hash;
+        seedResolved = true;
+    }
+
+    // Trộn bit (bước cuối của MurmurHash3) để các khối liền nhau ra map khác nhau trông ngẫu nhiên.
+    static uint Mix(uint h)
+    {
+        unchecked
+        {
+            h ^= h >> 16;
+            h *= 0x85EBCA6Bu;
+            h ^= h >> 13;
+            h *= 0xC2B2AE35u;
+            h ^= h >> 16;
+        }
+        return h;
     }
 
     void ReleaseBlock(int block)

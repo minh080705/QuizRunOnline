@@ -29,6 +29,10 @@ public class FpsCounter : MonoBehaviour
     private const int MaxSamples = 1 << 17;   // ~18 phút ở 120 FPS; quá thì dừng ghi thêm
     private const string CsvName = "perf_log.csv";
 
+    // Công tắc bật/tắt bộ đếm. false: không tạo FpsCounter (kể cả Editor và Development Build). Bật lại khi cần đo hiệu năng.
+    // Dùng static readonly thay vì const để trình biên dịch không cảnh báo "unreachable code".
+    private static readonly bool Enabled = false;
+
     private float elapsed;
     private int frames;
     private float worstFrame;
@@ -47,7 +51,7 @@ public class FpsCounter : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
-        if (!Debug.isDebugBuild) return;
+        if (!Enabled || !Debug.isDebugBuild) return;
         if (FindObjectOfType<FpsCounter>() != null) return;
 
         var go = new GameObject("FpsCounter");

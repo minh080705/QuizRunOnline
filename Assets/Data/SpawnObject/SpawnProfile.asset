@@ -33,10 +33,6 @@ MonoBehaviour:
     kind: 1
     span: 1
     length: 2
-  - prefab: {fileID: 8385945678036860757, guid: 32f8781aed4186344b891265e4f57e19, type: 3}
-    kind: 1
-    span: 1
-    length: 3
   coinPrefab: {fileID: 9109795891433891009, guid: cd35cbcf7a0339448aaefc57702bb378, type: 3}
   buffPrefabs:
   - {fileID: 1455734309099242881, guid: fe67d49472d658a43ba352b47e0a48d4, type: 3}

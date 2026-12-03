@@ -137,7 +137,7 @@ public class SpawnEffect : MonoBehaviour
         particles.Clear(true);
         particles.Play(true);
 
-        follower.Begin(target, offset, particles.main.duration + particles.main.startLifetime.constantMax);
+        follower.Begin(target, offset, follower.Lifetime);
     }
 
     private static EffectFollower RentFollower(ParticleSystem prefab)
@@ -152,9 +152,26 @@ public class SpawnEffect : MonoBehaviour
         }
 
         ParticleSystem instance = Instantiate(prefab);
+        float lifetime = MakeOneShot(instance);
         EffectFollower follower = instance.gameObject.AddComponent<EffectFollower>();
-        follower.Init(prefab, instance);
+        follower.Init(prefab, instance, lifetime);
         return follower;
+    }
+
+    // Nhiều prefab hiệu ứng mua sẵn (vd. "Holy hit" dùng cho coin) bật Looping với Duration 1 giây, nên hiệu ứng tự phát
+    // lại lần nữa sau 1 giây trong lúc follower còn giữ nó. Tắt Looping trên BẢN SAO (không sửa prefab của asset pack)
+    // cho mọi hệ hạt con, rồi tính thời gian sống theo hệ hạt kết thúc muộn nhất (hệ gốc có thể xong sớm hơn hệ con).
+    // Chỉ chạy một lần khi tạo bản sao mới, không chạy mỗi lần phát lại từ pool.
+    private static float MakeOneShot(ParticleSystem root)
+    {
+        float lifetime = 0f;
+        foreach (ParticleSystem ps in root.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            ParticleSystem.MainModule main = ps.main;
+            main.loop = false;
+            lifetime = Mathf.Max(lifetime, main.startDelay.constantMax + main.duration + main.startLifetime.constantMax);
+        }
+        return lifetime;
     }
 
     /// <summary>Trả bản sao về pool (do EffectFollower gọi). deactivate = false khi object đã tự tắt.</summary>

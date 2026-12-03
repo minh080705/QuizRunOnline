@@ -13,11 +13,11 @@ public class PlayerNetworkState : NetworkBehaviour
     [SerializeField] private PlayerJump playerJump;
 
     [Header("Bù độ trễ proxy (chỉ hiển thị, xem ProxyLagCompensator)")]
-    [SerializeField] private bool proxyLeadEnabled = true;
+    [SerializeField] private bool proxyLeadEnabled = false;
     [Tooltip("Hệ số nhân với (RTT_mình + RTT_họ)/2. GetPlayerRtt gồm cả thời gian xử lý nên < 1.")]
-    [SerializeField, Range(0f, 1.5f)] private float latencyScale = 0.75f;
-    [Tooltip("Bù thêm cho bộ đệm nội suy của Fusion (giây).")]
-    [SerializeField] private float baseLead = 0.05f;
+    [SerializeField, Range(0f, 1.5f)] private float latencyScale = 0.9f;
+    [Tooltip("Bù cố định cho bộ đệm nội suy của Fusion (giây). Chọn theo số đo.")]
+    [SerializeField] private float baseLead = 0.1f;
     [Tooltip("Trần thời gian bù (giây), chặn proxy chạy lố khi người đó dừng đột ngột.")]
     [SerializeField] private float maxLead = 0.25f;
     [SerializeField] private float leadSmoothTime = 0.15f;
@@ -35,6 +35,13 @@ public class PlayerNetworkState : NetworkBehaviour
     /// <summary>Đang ăn mừng trên bục (hạng 1): máy khác chạy animation Happy cho bản proxy.</summary>
     [Networked] public NetworkBool IsCelebrating { get; set; }
 
+    /// <summary>
+    /// Buff đang có hiệu lực: bit i bật = buff thứ i trong BuffCatalog (khiên, tăng tốc, nam châm...). Chủ nhân vật ghi
+    /// (qua PlayerBuffManager), máy khác đọc để hiện hiệu ứng buff trên bản proxy. Người vào sau cũng thấy vì nằm trong
+    /// trạng thái mạng.
+    /// </summary>
+    [Networked] public int ActiveBuffMask { get; set; }
+
     // Bộ đếm tăng mỗi lần kích hoạt: proxy so với lần trước để bắn trigger đúng 1 lần, kể cả khi rớt gói tin.
     [Networked] public int JumpCount { get; set; }
     [Networked] public int SlideCount { get; set; }
@@ -43,6 +50,10 @@ public class PlayerNetworkState : NetworkBehaviour
     private int lastSlideCount;
     private bool deathPlayed;
     private bool celebrationPlayed;
+
+    // Proxy: hiệu ứng buff đang hiện, theo bit của ActiveBuffMask.
+    private int shownBuffMask;
+    private readonly GameObject[] buffVisuals = new GameObject[BuffCatalog.MaxBuffs];
 
     public override void Spawned()
     {
@@ -64,6 +75,14 @@ public class PlayerNetworkState : NetworkBehaviour
         // Người vào sau không phát lại các lần nhảy/trượt đã xảy ra.
         lastJumpCount = JumpCount;
         lastSlideCount = SlideCount;
+
+        // Còn hiệu ứng buff thì Render tạo lại (người vào sau thấy buff đang bật của người khác).
+        shownBuffMask = 0;
+    }
+
+    public override void Despawned(NetworkRunner runner, bool hasState)
+    {
+        ClearBuffVisuals();
     }
 
     public override void FixedUpdateNetwork()
@@ -84,7 +103,11 @@ public class PlayerNetworkState : NetworkBehaviour
 
     public override void Render()
     {
-        if (Object.HasStateAuthority || playerAnimation == null) return;
+        if (Object.HasStateAuthority) return;
+
+        if (ActiveBuffMask != shownBuffMask) UpdateBuffVisuals();
+
+        if (playerAnimation == null) return;
 
         if (JumpCount != lastJumpCount)
         {
@@ -122,6 +145,58 @@ public class PlayerNetworkState : NetworkBehaviour
         }
 
         playerAnimation.UpdateMovement(Speed, !IsJumping);
+    }
+
+    /// <summary>Chủ nhân vật báo buff vừa bật (stack 0 -> 1) hoặc vừa hết hẳn. Buff không có trong BuffCatalog thì bỏ qua.</summary>
+    public void NotifyBuffActive(Buff buff, bool active)
+    {
+        // Coroutine hết hạn buff có thể chạy lúc nhân vật đã despawn: khi đó không ghi biến mạng được nữa.
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority) return;
+
+        BuffCatalog catalog = BuffCatalog.Instance;
+        int index = catalog != null ? catalog.IndexOf(buff) : -1;
+        if (index < 0) return;
+
+        int bit = 1 << index;
+        ActiveBuffMask = active ? ActiveBuffMask | bit : ActiveBuffMask & ~bit;
+    }
+
+    // Proxy: chỉ chạy khi ActiveBuffMask đổi. Tạo hiệu ứng cho buff vừa bật, hủy hiệu ứng của buff vừa tắt.
+    private void UpdateBuffVisuals()
+    {
+        int mask = ActiveBuffMask;
+        int changed = mask ^ shownBuffMask;
+        shownBuffMask = mask;
+
+        BuffCatalog catalog = BuffCatalog.Instance;
+        Transform parent = stats != null ? stats.transform : transform; // cùng chỗ PlayerBuffManager gắn hiệu ứng
+
+        for (int i = 0; i < BuffCatalog.MaxBuffs; i++)
+        {
+            int bit = 1 << i;
+            if ((changed & bit) == 0) continue;
+
+            if ((mask & bit) != 0)
+            {
+                Buff buff = catalog != null ? catalog.Get(i) : null;
+                if (buff != null && buffVisuals[i] == null) buffVisuals[i] = buff.CreateRemoteVisual(parent);
+            }
+            else if (buffVisuals[i] != null)
+            {
+                Destroy(buffVisuals[i]);
+                buffVisuals[i] = null;
+            }
+        }
+    }
+
+    private void ClearBuffVisuals()
+    {
+        for (int i = 0; i < buffVisuals.Length; i++)
+        {
+            if (buffVisuals[i] != null) Destroy(buffVisuals[i]);
+            buffVisuals[i] = null;
+        }
+        shownBuffMask = 0;
     }
 
     public void NotifyJump() { if (Object.HasStateAuthority) JumpCount++; }

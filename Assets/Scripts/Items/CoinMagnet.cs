@@ -29,7 +29,7 @@ public class CoinMagnet : MonoBehaviour
         enabled = true;
 
         if (modelInstance == null && modelPrefab != null)
-            modelInstance = CreateModel(modelPrefab, modelLocalPosition, modelLocalEuler, modelLocalScale);
+            modelInstance = CreateModel(transform, modelPrefab, modelLocalPosition, modelLocalEuler, modelLocalScale);
     }
 
     /// <summary>Tắt nam châm và gỡ model (coin đang bay vẫn tiếp tục bay tới nhân vật).</summary>
@@ -38,9 +38,11 @@ public class CoinMagnet : MonoBehaviour
         enabled = false; // OnDisable gỡ model
     }
 
-    private GameObject CreateModel(GameObject prefab, Vector3 localPosition, Vector3 localEuler, Vector3 localScale)
+    /// <summary>Tạo model nam châm làm con của parent. CoinBuff cũng dùng để hiện nam châm trên nhân vật người chơi khác.</summary>
+    public static GameObject CreateModel(Transform parent, GameObject prefab,
+        Vector3 localPosition, Vector3 localEuler, Vector3 localScale)
     {
-        GameObject instance = Instantiate(prefab, transform);
+        GameObject instance = Instantiate(prefab, parent);
         instance.transform.localPosition = localPosition;
         instance.transform.localRotation = Quaternion.Euler(localEuler);
         instance.transform.localScale = Vector3.Scale(prefab.transform.localScale, localScale);

@@ -8,7 +8,7 @@ QuizRunOnline ("Endless Runner 3D"): a multiplayer 3D obstacle-runner where hitt
 
 ## Build / run / test
 
-There is no CLI build, lint, or test setup: no test assemblies and no `.asmdef` files in game code. Everything is done through the Unity Editor:
+There is no CLI build, lint, or test setup: no test assemblies and no `.asmdef` files in `Assets/Scripts` (the new `Assets/Scripts2` has asmdefs and EditMode tests, run from Window > General > Test Runner; see "Scripts2" below). Everything is done through the Unity Editor:
 - Open the project with Unity 2022.3.62f3 and press Play. Compile errors show in the Editor console.
 - Open `AccountScene` first for the real flow. `LobbyScene` can be opened directly in the Editor because `AuthGate.bypassInEditor` is on.
 - Multiplayer testing needs two running instances (e.g. a Windows standalone build plus the Editor). The Photon App ID is in `Assets/Photon/Fusion/Resources/PhotonAppSettings.asset`.
@@ -26,14 +26,14 @@ There is no CLI build, lint, or test setup: no test assemblies and no `.asmdef` 
 - `Core/` shared by every scene: `SceneNames`, `PlayerContext`, `SafeAreaFitter`, `UI_ConfirmDialog`, `UI_Notification`, `FrameRateSettings`, `FpsCounter`.
 - `Backend/Account/` Firebase auth and profile. `Lobby/` `LobbyManager`. `Menu/` and `Shop/` hold the UI of those scenes.
 - `Network/` Fusion code (rooms, players, `Spawner/`). `Spawning/` pure planning logic (`SpawnPlanner`, `SpawnProfile`).
-- `Race/World/` map and track pooling (`MapSpawner`, `TracksSpawner`, `WorldFocus`, `RaceTrackConfig`, `WorldCurvature`). `Race/HUD/` in-race UI (speedometer, lives, countdown, coin counter, leave button).
+- `Race/World/` map and track pooling (`MapSpawner`, `TracksSpawner`, `WorldFocus`, `RaceTrackConfig`, `WorldCurvature`); `MapSpawner` picks each 500 m block's map from a hash of the Fusion room name and the block index, so every client sees the same maps without networking). `Race/HUD/` in-race UI (speedometer, lives, countdown, coin counter, leave button).
 - Other race features keep their own folder: `Player/`, `Camera/` (includes `RaceSpectatorManager`), `Question/`, `Buff/`, `Items/`, `Effects/`, `Inventory/`, `PlayerScore/` (includes `CoinCalculator`), `RaceFinish/`, `RaceProgress/`, `RaceSummary/`, `DistanceIndicator/`.
 - Move or rename scripts inside the Unity Project window (or with `git mv` on the file **and** its `.meta`) so GUIDs stay valid.
 
 ## Rendering and performance
 - The project has the URP package, but **no URP asset is assigned** in Graphics or Quality settings, and the Profiler shows Built-in pipeline passes (`RenderForwardOpaque`). Treat it as the **Built-in Render Pipeline**: URP-only features (Render Scale, SRP Batcher, Volumes) do not apply. Check this before relying on them.
 - Android defaults to quality level **Medium** (VSync on), which locks the game to 30 FPS when a frame takes over 16.6 ms. `Core/FrameRateSettings` turns VSync off and sets `targetFrameRate` to the player's choice (30/45/60/90/120, default 60, saved in PlayerPrefs) on every platform. The choice is made in the MenuScene settings panel (`Menu/SettingsPanelUI`), together with the SFX (`AudioManager.Volume`) and music (`MusicManager.Volume`) volumes.
-- Graphics quality: Android ships only the `Low`/`Medium`/`High`/`Ultra` Quality levels (configured by `Editor/SetupGraphicsQuality`, default Medium, MSAA 2x/4x/4x on Medium/High/Ultra). Players pick Thấp/Trung bình/Cao/Siêu cao in the settings panel (`Core/GraphicsQualitySettings`, PlayerPrefs; first launch picks Low on devices under 3 GB RAM). After `QualitySettings.SetQualityLevel`, call `FrameRateSettings.Reapply()` because the level resets VSync. The Editor itself stays on Ultra and isn't switched on Play.
+- Graphics quality: Android ships only the `Low`/`Medium`/`High`/`Ultra` Quality levels (configured by `Editor/SetupGraphicsQuality`, default Medium, MSAA 2x/4x/4x on Medium/High/Ultra). The same tool sets Android Tier Settings (Graphics) to desktop-like values: Standard shader quality High, cascaded shadows, reflection probe box projection/blending. Unity's mobile defaults lower these, so Android looked worse than the Editor even on Ultra. Players pick Thấp/Trung bình/Cao/Siêu cao in the settings panel (`Core/GraphicsQualitySettings`, PlayerPrefs; first launch picks Low on devices under 3 GB RAM). After `QualitySettings.SetQualityLevel`, call `FrameRateSettings.Reapply()` because the level resets VSync. The Editor itself stays on Ultra and isn't switched on Play.
 - `Core/FpsCounter` shows FPS in the Editor and Development Builds only. It also records every frame of a race (from `OnRaceStarted` + 1 s warm-up until the local player finishes or is eliminated, `RaceResultManager.OnLocalRaceEnded`, or leaves RaceScene; spectating is not measured) and shows/logs a `[PerfReport]` summary (avg FPS/ms, median, worst frame, 1% low, hitches >50 ms), appending a row to `perf_log.csv` in `Application.persistentDataPath`. It uses uGUI because IMGUI (`OnGUI`) allocates every frame and skews GC Alloc readings in the Profiler.
 - Keep per-frame code allocation-free (no `new`, string concatenation, or `foreach` over `IReadOnlyList`/interfaces in `Update`/`LateUpdate`). Check GC Alloc in the Profiler (CPU Usage > Hierarchy).
 
@@ -64,7 +64,7 @@ What goes into each row is planned by `Spawning/SpawnPlanner` (pure static logic
 - `PlayerScoreManager` deliberately has **no Fusion dependency**. `PlayerScoreNetworkReporter` bridges it, plus `CoinCalculator` and `PlayerLives`, to `LeaderboardManager.ReportStats`. Keep that separation.
 
 ### Buffs
-`Buff` is an abstract ScriptableObject (assets in `Assets/Data/Buffs`) with `OnFirstApplied` and `OnStackChanged`. `PlayerBuffManager` handles stacking and expiry, and `BuffContext` is a small key/value bag shared across hooks. Concrete buffs are in `Buff/Types of Buffs`; pickup items are in `Items/BuffItems`.
+`Buff` is an abstract ScriptableObject (assets in `Assets/Data/Buffs`) with `OnFirstApplied` and `OnStackChanged`. `PlayerBuffManager` handles stacking and expiry, and `BuffContext` is a small key/value bag shared across hooks. Concrete buffs are in `Buff/Types of Buffs`; pickup items are in `Items/BuffItems`. Other players see buff effects: `PlayerBuffManager` reports on/off to `PlayerNetworkState.ActiveBuffMask` (bit = index in `Resources/BuffCatalog.asset`, append new buffs at the end; changing it changes the network layout), and proxies call `Buff.CreateRemoteVisual` (default: `buffEffectPrefab`; `CoinBuff` shows only the magnet model).
 
 ### Accounts and backend
 `AuthService` (Firebase Auth, Google Sign-In on Android) and `UserProfileService` (Firestore `users/{uid}`, cached in `Current`) are `DontDestroyOnLoad`. `BackendMode.UseFirebase` is **false in standalone Windows builds** (local in-memory login and a random `Player_NNN` name) and true in the Editor and Android. `AuthGate` in `LobbyScene` bounces unauthenticated users back to `AccountScene`, and `LobbyManager` checks `AuthGate.Redirecting` so it doesn't connect first.
@@ -74,6 +74,7 @@ What goes into each row is planned by `Spawning/SpawnPlanner` (pure static logic
 - `PlayerContext` exposes the local player's transform, stats and inventory. Late-binding consumers subscribe to `PlayerContext.OnLocalPlayerReady` instead of searching the scene.
 
 ## Conventions
+These describe `Assets/Scripts`. `Assets/Scripts2` deliberately follows different rules (see "Scripts2" below).
 - Singletons use a static `Instance`. Cross-system communication is done with static C# events (`OnRaceStarted`, `OnRaceFinish`, `OnLocalPlayerReady`, `OnScoreUpdated`) rather than direct references. Unsubscribe in `OnDisable`/`OnDestroy`.
 - Scene `NetworkObject`s may spawn after `Start()`. Code that depends on one (e.g. `LeaderboardManager.Instance`) should wait for it, as `PlayerScoreNetworkReporter` does.
 - Edit scenes and prefabs through the Unity Editor; they are serialized YAML and conflict easily. Keep `.meta` files with their assets.
@@ -85,3 +86,15 @@ Some chat sessions are for the user's own C# OOP and Unity practice (e.g. the 7-
 - This project (QuizRunOnline) is **reference only**: read it for naming conventions and examples when needed, but **do not modify, refactor or add files** to it for the practice work.
 - The practice code lives in a separate project the user creates; don't write their exercise solutions for them unless they ask.
 - Plan file: `C:\Users\Asus\.claude\plans\tham-kh-o-c-ch-t-n-rosy-mountain.md`.
+- Exception: the Scripts2 SOLID course below lives **inside** this project, in `Assets/Scripts2`.
+
+## Scripts2: SOLID rebuild course
+The user is rebuilding the game as **single-player** (no Fusion, no Firebase) in `Assets/Scripts2`, following the course in `Docs/SOLID-Course/` (written in Vietnamese): `README.md` (roadmap), `02-Kien-truc-Scripts2.md` (target architecture), `03-Quy-trinh-review.md` (submission, 20-point rubric, hard rules L1–L7), lessons in `Bai/Bai-NN-*.md`, progress in `TIEN-DO.md`.
+- **OOP foundation first** (added 2026-11-17, Bài 00 paused): `Docs/SOLID-Course/OOP/` has 18 sessions the user does in a separate Console App outside the Unity project (`LangVersion` 9, no implicit usings). On "Nộp OOP NN": review the pasted code against that session's "Xong khi" list, answer **Đạt** or **Cần sửa** with 1–3 fixes and hints (no solutions, no 20-point rubric), and update the OOP table in `TIEN-DO.md`. Before the user starts Bài 01, add a "C# cần biết" box to the lessons pointing at the matching OOP sessions.
+- **`Assets/Scripts` is frozen** for this work: don't modify it, its scenes or its prefabs. Read it only to compare.
+- **The user writes all Scripts2 code.** Claude reviews and does not edit `Assets/Scripts2` or write lesson solutions. A few lines to illustrate an idea are fine; a full implementation only if the user explicitly asks.
+- On "Nộp bài NN": read that lesson's files in `Assets/Scripts2` (and the `Bai NN:` commit on branch `scripts2`), check the asmdefs, scan for forbidden patterns, score with the rubric, save the review to `Docs/SOLID-Course/Reviews/Bai-NN.md` and update `TIEN-DO.md`. Record agreed design changes in the "Ghi chú thay đổi thiết kế" table of `TIEN-DO.md`, and adjust later lessons to match.
+- Architecture rules: assemblies `QuizRun.Core` (No Engine References), `.Data`, `.Infrastructure`, `.Gameplay`, `.UI`, `.Bootstrap`, `.Editor`, `.Tests.EditMode`, all with Auto Referenced off and `QuizRun.*` namespaces. Gameplay and UI reference neither Infrastructure nor each other; nothing references Bootstrap. No `static Instance`/singletons except `AppRoot` (Bootstrap), no `FindObjectOfType`/`GameObject.Find` outside Bootstrap, no `static event`. Logic uses `ITickable.Tick(deltaTime)` and `IRandom`, not `Time`/`UnityEngine.Random`.
+- New assets go in `Assets/Scenes2`, `Assets/Prefabs2`, `Assets/Data2`. Don't duplicate old prefabs: they carry old scripts.
+- The old `RuntimeInitializeOnLoadMethod` code (`AudioManager`, `MusicManager`, `FrameRateSettings`, `GraphicsQualitySettings`, `FpsCounter`) still runs in Scripts2 scenes. `LegacyServicesSilencer` (Bootstrap, the one allowed `GameObject.Find`) disables the two audio managers. Scripts2 PlayerPrefs keys use the `qr2.` prefix.
+- Running git from Claude's shell on this checkout fails with "dubious ownership" (folder owner differs from the current Windows user). Read files directly, or ask the user before adding a `safe.directory` exception.

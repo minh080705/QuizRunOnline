@@ -12,9 +12,14 @@ public class PlayerBuffManager : MonoBehaviour
     }
 
     private PlayerStats stats;
+    private PlayerNetworkState networkState; // báo buff bật/tắt cho máy khác hiện hiệu ứng
     private Dictionary<Buff, BuffRuntimeState> activeBuffs = new();
 
-    void Awake() => stats = GetComponent<PlayerStats>();
+    void Awake()
+    {
+        stats = GetComponent<PlayerStats>();
+        networkState = GetComponentInChildren<PlayerNetworkState>();
+    }
 
     public void ApplyStack(Buff buffDef)
     {
@@ -29,6 +34,7 @@ public class PlayerBuffManager : MonoBehaviour
 
         state.currentStack++;
         buffDef.OnStackChanged(stats, state.currentStack, state.context);
+        if (state.currentStack == 1 && networkState != null) networkState.NotifyBuffActive(buffDef, true);
         PlayEffect(state, buffDef.buffEffectPrefab, buffDef.buffDuration);
 
         StartCoroutine(Timeout(buffDef, state));
@@ -66,6 +72,7 @@ public class PlayerBuffManager : MonoBehaviour
 
         if (state.currentStack > 0) state.currentStack--;
         buffDef.OnStackChanged(stats, state.currentStack, state.context);
+        if (state.currentStack <= 0 && networkState != null) networkState.NotifyBuffActive(buffDef, false);
 
         // Buff hết hoàn toàn -> xóa entry để lần áp dụng sau baseline lại từ đầu (OnFirstApplied)
         if (state.currentStack <= 0

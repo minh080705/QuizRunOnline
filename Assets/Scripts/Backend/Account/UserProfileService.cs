@@ -49,7 +49,7 @@ public class UserProfileService : MonoBehaviour
 
         try
         {
-            DocumentSnapshot snap = await doc.GetSnapshotAsync();
+            DocumentSnapshot snap = await AuthService.WithTimeout(doc.GetSnapshotAsync(), AuthService.FirebaseTimeoutSeconds, "Firestore (đọc hồ sơ)");
             if (snap.Exists)
             {
                 Current = snap.ConvertTo<UserProfile>();
@@ -62,12 +62,13 @@ public class UserProfileService : MonoBehaviour
                     createdAt = Now(),
                     updatedAt = Now(),
                 };
-                await doc.SetAsync(Current);
+                await AuthService.WithTimeout(doc.SetAsync(Current), AuthService.FirebaseTimeoutSeconds, "Firestore (tạo hồ sơ)");
             }
         }
         catch (Exception e)
         {
             Debug.LogError($"[Profile] Tải hồ sơ lỗi: {e}");
+            Current = null; // không giữ hồ sơ dở dang (vd. tạo mới nhưng chưa ghi được)
             return null;
         }
 
