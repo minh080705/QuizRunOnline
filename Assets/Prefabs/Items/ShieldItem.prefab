@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5965984837369145223}
   - component: {fileID: 920609768462269998}
   - component: {fileID: 1983541156458667186}
+  - component: {fileID: 3399854676135308901}
   m_Layer: 0
   m_Name: ShieldItem
   m_TagString: Untagged
@@ -124,6 +125,41 @@ MonoBehaviour:
   shieldBuff: {fileID: 11400000, guid: 690ddc008ae130648b8479754d5a5285, type: 2}
   pickupEffect: {fileID: 3891973445508218817, guid: e190bf97c041e58448af6b043116cba0, type: 3}
   effectOffset: {x: 0, y: 1, z: 0}
+--- !u!114 &3399854676135308901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8647870385273488654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 845c415f3181b4840ab566c40e714752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isRotating: 0
+  rotateX: 0
+  rotateY: 0
+  rotateZ: 0
+  rotationSpeed: 90
+  isFloating: 1
+  useEasingForFloating: 1
+  floatHeight: 1
+  floatSpeed: 0.5
+  isMoving: 0
+  useEasingForMoving: 0
+  moveMode: 2
+  pointsRelativeToInitial: 1
+  startPoint: {x: 0, y: 0, z: 0}
+  endPoint: {x: 3, y: 0, z: 0}
+  moveSpeed: 2
+  randomStartPosition: 0
+  randomDirection: 0
+  startScale: {x: 0.9, y: 0.9, z: 0.9}
+  endScale: {x: 1.1, y: 1.1, z: 1.1}
+  isScaling: 1
+  useEasingForScaling: 1
+  scaleLerpSpeed: 1
 --- !u!1001 &910646753819122746
 PrefabInstance:
   m_ObjectHideFlags: 0

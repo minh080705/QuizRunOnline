@@ -30,18 +30,19 @@ public class CoinBuffItem : MonoBehaviour
         if (collected) return;
         if (!other.CompareTag("Player")) return;
 
-        PlayerStats stats = other.GetComponent<PlayerStats>();
+        PlayerStats stats = other.GetComponentInParent<PlayerStats>(); // other là Hitbox, object con của nhân vật
         if (stats == null) return;
         if (!stats.Object.HasStateAuthority) return; // lọc nhân vật của người chơi khác (proxy)
 
-        InventoryManager targetInventory = other.GetComponent<InventoryManager>();
+        InventoryManager targetInventory = stats.GetComponent<InventoryManager>();
         if (targetInventory == null) return;
 
         targetInventory.AddItem(coinBuff);
         rewardFlyDemo?.TestReward();
 
         collected = true;
-        SpawnEffect.PlayFollowing(pickupEffect, other.transform, effectOffset);
+        SpawnEffect.PlayFollowing(pickupEffect, stats.transform, effectOffset);
+        AudioManager.Play(Sfx.ItemPickup);
         Destroy(gameObject);
     }
 }

@@ -12,7 +12,13 @@ public class UI_CountdownText : MonoBehaviour
     [SerializeField] private string goText = "GO!";
     [SerializeField] private float goDisplayDuration = 0.6f;
 
+    [Tooltip("Phát tiếng tick ở mỗi giây khi còn từ chừng này giây trở xuống.")]
+    [SerializeField] private int tickFromSecond = 3;
+    [Tooltip("Tiếng khán giả reo hò và hiệu ứng chúc mừng ở 3 làn phát sau tiếng GO chừng này giây.")]
+    [SerializeField] private float cheerDelay = 1f;
+
     private bool _goShown = false;
+    private int _lastSecond = -1;
 
     void Awake()
     {
@@ -33,17 +39,30 @@ public class UI_CountdownText : MonoBehaviour
         }
         else
         {
-            countdownText.text = displaySecond.ToString();
+            if (displaySecond != _lastSecond)
+            {
+                _lastSecond = displaySecond;
+                countdownText.text = displaySecond.ToString();
+                if (displaySecond <= tickFromSecond) AudioManager.Play(Sfx.CountdownTick);
+            }
             _goShown = false;
         }
     }
 
-    private void ShowGo()
+    /// <summary>Hiện "GO!" và phát âm thanh xuất phát. RaceStartController gọi đúng lúc cuộc đua bắt đầu.</summary>
+    public void ShowGo()
     {
         if (_goShown) return; // tránh set lại text mỗi frame gây nháy
 
+        if (countdownPanel != null && !countdownPanel.activeSelf)
+            countdownPanel.SetActive(true);
+
         countdownText.text = goText;
         _goShown = true;
+        _lastSecond = -1;
+        AudioManager.Play(Sfx.CountdownGo);
+        AudioManager.PlayDelayed(Sfx.RaceStartCheer, cheerDelay);
+        SpawnEffect.Instance?.PlayRaceStartCelebration(cheerDelay); // pháo hoa ở cả 3 làn, cùng lúc tiếng reo
 
         // Tự ẩn panel sau khi hiện "GO!" một lúc
         CancelInvoke(nameof(HideCountdown));

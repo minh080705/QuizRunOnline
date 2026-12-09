@@ -87,13 +87,19 @@ public class SpawnProfile : ScriptableObject
     public float buffEveryMeters = 250f;
     [Tooltip("Trung bình bao nhiêu mét thì có một câu hỏi (theo tiến độ).")]
     public AnimationCurve questionEveryMeters = new AnimationCurve(new Keyframe(0f, 180f), new Keyframe(1f, 110f));
+    [Tooltip("Chiều dài (mét, theo Z) chừa cho hàng câu hỏi. Hàng câu hỏi phủ cả các làn, người chơi bắt buộc chạm một câu.")]
+    public float questionRowLength = 4f;
+    [Tooltip("Sau hàng câu hỏi chừa ít nhất chừng này giây (quy ra mét theo tốc độ dự kiến) mới tới hàng vật cản kế, " +
+             "vì người chơi vừa dừng lại trả lời và có thể vừa được buff tốc độ.")]
+    public float questionRowClearSeconds = 2f;
 
     [Header("An toàn / công bằng (khớp với nhân vật)")]
-    [Tooltip("Thời gian đổi 1 làn = bề rộng làn / sideSpeed (2.5 / 10).")]
+    [Tooltip("Thời gian đổi 1 làn = bề rộng làn / PlayerStats.sideSpeed (2.5 / 15 ≈ 0.17).")]
     public float laneChangeTime = 0.25f;
     [Tooltip("Thời gian phản ứng cộng thêm (giây) giữa hai hàng cần đổi làn.")]
     public float reactionMargin = 0.35f;
-    [Tooltip("Khớp PlayerJump.jumpHeight / jumpDuration.")]
+    [Tooltip("Khớp PlayerJump.jumpHeight / jumpDuration trên prefab nhân vật (hiện 3.5 / 1.2). Độ cao thật = jumpHeight × đỉnh của " +
+             "jumpCurve, nên giữ đỉnh jumpCurve = 1. Đổi một bên thì đổi cả bên kia.")]
     public float jumpHeight = 2f;
     public float jumpDuration = 0.6f;
     [Tooltip("Khớp PlayerSlide.slideDuration.")]

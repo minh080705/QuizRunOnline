@@ -29,6 +29,14 @@ MonoBehaviour:
     kind: 2
     span: 0
     length: 2
+  - prefab: {fileID: 8777890137183256731, guid: 61f4c063b97dff049937333c502583a3, type: 3}
+    kind: 1
+    span: 1
+    length: 2
+  - prefab: {fileID: 8385945678036860757, guid: 32f8781aed4186344b891265e4f57e19, type: 3}
+    kind: 1
+    span: 1
+    length: 3
   coinPrefab: {fileID: 9109795891433891009, guid: cd35cbcf7a0339448aaefc57702bb378, type: 3}
   buffPrefabs:
   - {fileID: 1455734309099242881, guid: fe67d49472d658a43ba352b47e0a48d4, type: 3}
@@ -165,11 +173,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  laneChangeTime: 0.25
+  questionRowLength: 4
+  questionRowClearSeconds: 2
+  laneChangeTime: 0.17
   reactionMargin: 0.35
-  jumpHeight: 2
-  jumpDuration: 0.6
+  jumpHeight: 3.5
+  jumpDuration: 1.2
   slideDuration: 1
-  fallbackBaseSpeed: 10
+  fallbackBaseSpeed: 15
   fallbackAcceleration: 0.3
-  fallbackMaxSpeed: 300
+  fallbackMaxSpeed: 1000

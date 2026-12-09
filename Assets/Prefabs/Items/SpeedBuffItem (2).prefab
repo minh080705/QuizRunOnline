@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1507311931237434487}
   - component: {fileID: 8886208425712868230}
   - component: {fileID: 3059327143189540566}
+  - component: {fileID: 8916178927923083458}
   m_Layer: 0
   m_Name: SpeedBuffItem (2)
   m_TagString: Untagged
@@ -124,6 +125,41 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1455734309099242881}
   m_Mesh: {fileID: 3276431119579507130, guid: 2de2c222b32b72b4885aa6fd8e8c8ec9, type: 3}
+--- !u!114 &8916178927923083458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455734309099242881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 845c415f3181b4840ab566c40e714752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  isRotating: 0
+  rotateX: 0
+  rotateY: 0
+  rotateZ: 0
+  rotationSpeed: 90
+  isFloating: 1
+  useEasingForFloating: 1
+  floatHeight: 1
+  floatSpeed: 1
+  isMoving: 0
+  useEasingForMoving: 0
+  moveMode: 2
+  pointsRelativeToInitial: 1
+  startPoint: {x: 0, y: 0, z: 0}
+  endPoint: {x: 3, y: 0, z: 0}
+  moveSpeed: 2
+  randomStartPosition: 0
+  randomDirection: 0
+  startScale: {x: 0.9, y: 0.9, z: 0.9}
+  endScale: {x: 1.1, y: 1.1, z: 1.1}
+  isScaling: 1
+  useEasingForScaling: 1
+  scaleLerpSpeed: 1
 --- !u!1001 &837139645770354492
 PrefabInstance:
   m_ObjectHideFlags: 0

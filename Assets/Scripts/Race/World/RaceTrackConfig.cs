@@ -24,6 +24,9 @@ public class RaceTrackConfig : MonoBehaviour
     {
         // Scene object, không DontDestroyOnLoad: mỗi lần vào RaceScene có bản mới nguyên vẹn.
         Instance = this;
+
+        // Độ dài do chủ phòng chọn ở LobbyScene; mở thẳng RaceScene thì giữ giá trị đặt trong scene.
+        if (MatchSettings.HasValue) raceLength = MatchSettings.RaceLength;
     }
 
     private void OnDestroy()
